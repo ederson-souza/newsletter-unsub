@@ -1,0 +1,488 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Triagem — limpeza de newsletters</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F1F3F0;
+    --paper-raised:#FFFFFF;
+    --ink:#1B2430;
+    --ink-soft:#5B6472;
+    --line:#DADFD9;
+    --brand:#2F5A52;
+    --brand-soft:#E4ECE8;
+    --ok:#2F8F57;
+    --ok-bg:#E5F3EA;
+    --warn:#B8801E;
+    --warn-bg:#FBF0DC;
+    --bad:#C0463F;
+    --bad-bg:#FBE7E5;
+    --pending:#8B93A1;
+    --pending-bg:#EEF0F2;
+    --radius:10px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Inter',system-ui,sans-serif;
+    font-size:14px;
+    line-height:1.5;
+    min-height:100vh;
+  }
+  .wrap{max-width:980px;margin:0 auto;padding:40px 24px 80px;}
+
+  /* ---------- header / manifest ---------- */
+  .manifest{
+    display:flex;align-items:flex-end;justify-content:space-between;
+    gap:24px;margin-bottom:32px;flex-wrap:wrap;
+  }
+  .eyebrow{
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--ink-soft);margin:0 0 6px;
+  }
+  h1{
+    font-family:'Space Grotesk',sans-serif;
+    font-size:30px;font-weight:600;margin:0;letter-spacing:-.01em;
+  }
+  .tally{
+    text-align:right;font-family:'JetBrains Mono',monospace;
+  }
+  .tally .n{font-size:34px;font-weight:500;color:var(--brand);line-height:1;}
+  .tally .label{font-size:11px;color:var(--ink-soft);letter-spacing:.06em;text-transform:uppercase;}
+
+  /* ---------- account cards ---------- */
+  .accounts{margin-bottom:24px;}
+  #connect-card{max-width:480px;}
+  .card{
+    background:var(--paper-raised);border:1px solid var(--line);
+    border-radius:var(--radius);padding:18px 20px;
+  }
+  .card-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+  .card-title{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:15px;}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--pending);display:inline-block;margin-right:8px;}
+  .dot.on{background:var(--ok);}
+  .card p.hint{color:var(--ink-soft);font-size:12.5px;margin:0 0 12px;}
+  label{display:block;font-size:12px;color:var(--ink-soft);margin:10px 0 4px;}
+  input[type=text],input[type=password],input[type=email],select{
+    width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:7px;
+    font-family:'JetBrains Mono',monospace;font-size:12.5px;background:#FCFDFC;color:var(--ink);
+  }
+  select{font-family:'Inter',sans-serif;cursor:pointer;}
+  input:focus,select:focus{outline:2px solid var(--brand);outline-offset:1px;}
+  button{
+    font-family:'Inter',sans-serif;font-weight:600;font-size:13px;cursor:pointer;
+    border:none;border-radius:7px;padding:9px 14px;
+  }
+  button:disabled{opacity:.5;cursor:not-allowed;}
+  .btn-primary{background:var(--brand);color:#fff;}
+  .btn-primary:hover:not(:disabled){background:#274A43;}
+  .btn-ghost{background:transparent;border:1px solid var(--line);color:var(--ink);}
+  .btn-ghost:hover:not(:disabled){background:var(--brand-soft);}
+  .btn-row{margin-top:14px;display:flex;gap:8px;}
+  .device-box{
+    margin-top:12px;padding:10px 12px;background:var(--brand-soft);border-radius:7px;
+    font-family:'JetBrains Mono',monospace;font-size:12.5px;
+  }
+  .device-box code{font-weight:600;font-size:15px;}
+  .err{color:var(--bad);font-size:12px;margin-top:8px;}
+  .ok-msg{color:var(--ok);font-size:12px;margin-top:8px;}
+
+  /* ---------- scan bar ---------- */
+  .scanbar{
+    display:flex;align-items:center;gap:12px;margin:28px 0 18px;
+    flex-wrap:wrap;
+  }
+  .scanbar .meta{font-size:12.5px;color:var(--ink-soft);font-family:'JetBrains Mono',monospace;}
+
+  /* ---------- table ---------- */
+  .tablewrap{background:var(--paper-raised);border:1px solid var(--line);border-radius:var(--radius);overflow-x:auto;}
+  table{width:100%;border-collapse:collapse;}
+  thead th{
+    text-align:left;font-size:11px;letter-spacing:.06em;text-transform:uppercase;
+    color:var(--ink-soft);font-weight:600;padding:10px 14px;border-bottom:1px solid var(--line);
+    background:#F8F9F7;
+  }
+  tbody td{padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:middle;}
+  tbody tr:last-child td{border-bottom:none;}
+  tbody tr:hover{background:#FAFBF9;}
+  .sender{display:flex;flex-direction:column;gap:1px;}
+  .sender .name{font-weight:600;}
+  .sender .addr{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--ink-soft);}
+  .pill{
+    display:inline-block;font-size:10.5px;font-family:'JetBrains Mono',monospace;
+    padding:2px 7px;border-radius:99px;border:1px solid var(--line);color:var(--ink-soft);
+  }
+  .count{font-family:'JetBrains Mono',monospace;font-weight:500;}
+  .method{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--ink-soft);}
+
+  .stamp{
+    display:inline-flex;align-items:center;gap:5px;
+    font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:500;
+    padding:3px 9px;border-radius:99px;letter-spacing:.02em;
+  }
+  .stamp.pending{background:var(--pending-bg);color:var(--pending);}
+  .stamp.success{background:var(--ok-bg);color:var(--ok);}
+  .stamp.needs_manual{background:var(--warn-bg);color:var(--warn);}
+  .stamp.failed{background:var(--bad-bg);color:var(--bad);}
+  .stamp.working{background:var(--brand-soft);color:var(--brand);}
+  .manual-link{
+    display:block;margin-top:4px;font-family:'JetBrains Mono',monospace;font-size:11px;
+    color:var(--brand);text-decoration:none;white-space:nowrap;font-weight:600;
+  }
+  .manual-link:hover{text-decoration:underline;}
+
+  .empty{padding:48px 20px;text-align:center;color:var(--ink-soft);}
+  .empty b{color:var(--ink);}
+
+  .actionbar{
+    position:sticky;bottom:16px;margin-top:18px;
+    background:var(--ink);color:#fff;border-radius:var(--radius);
+    padding:12px 18px;display:flex;align-items:center;justify-content:space-between;
+    box-shadow:0 8px 24px rgba(0,0,0,.18);
+  }
+  .actionbar span{font-family:'JetBrains Mono',monospace;font-size:12.5px;}
+  .actionbar .btn-primary{background:#fff;color:var(--ink);}
+  .actionbar .btn-primary:hover{background:#EDEFEC;}
+  .hidden{display:none !important;}
+  .note{font-size:12px;color:var(--ink-soft);margin-top:18px;line-height:1.6;}
+  a{color:var(--brand);}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="manifest">
+    <div>
+      <p class="eyebrow">Triagem de inbox · local</p>
+      <h1>Newsletters encontradas</h1>
+    </div>
+    <div class="tally">
+      <div class="n" id="tally-n">0</div>
+      <div class="label">remetentes</div>
+    </div>
+  </div>
+
+  <div class="accounts">
+    <div class="card" id="connect-card">
+      <div class="card-head">
+        <span class="card-title"><span class="dot" id="acct-dot"></span>Conectar conta</span>
+      </div>
+
+      <div id="connect-form">
+        <label for="provider-select">Provedor</label>
+        <select id="provider-select" onchange="onProviderChange()">
+          <option value="icloud">Apple/iCloud</option>
+          <option value="gmail">Gmail</option>
+          <option value="outlook">Outlook</option>
+        </select>
+
+        <p class="hint" id="provider-hint"></p>
+
+        <!-- provedores com senha de app (iCloud/Gmail) -->
+        <div id="basic-form">
+          <label>E-mail</label>
+          <input type="email" id="basic-email" placeholder="voce@exemplo.com" />
+          <label>Senha de app</label>
+          <input type="password" id="basic-pass" placeholder="xxxx-xxxx-xxxx-xxxx" />
+          <div class="btn-row">
+            <button class="btn-primary" onclick="connectBasic()">Conectar</button>
+          </div>
+        </div>
+
+        <!-- Outlook (OAuth via device flow) -->
+        <div id="outlook-form" class="hidden">
+          <div class="btn-row">
+            <button class="btn-primary" onclick="startOutlook()">Entrar com a Microsoft</button>
+          </div>
+          <div id="outlook-device" class="device-box hidden">
+            Abra <a id="outlook-verif-link" href="#" target="_blank"></a> e digite o codigo:
+            <div><code id="outlook-code"></code></div>
+          </div>
+        </div>
+
+        <div id="connect-msg"></div>
+      </div>
+
+      <div id="connected" class="hidden">
+        <p class="ok-msg">Conectado: <span id="connected-label"></span></p>
+        <button class="btn-ghost" onclick="disconnectAccount()">Desconectar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="scanbar">
+    <button class="btn-primary" id="scan-btn" onclick="runScan()">Escanear caixa de entrada</button>
+    <span class="meta" id="scan-meta"></span>
+  </div>
+
+  <div class="tablewrap">
+    <table id="results-table">
+      <thead>
+        <tr>
+          <th style="width:30px"><input type="checkbox" id="select-all" onchange="toggleAll(this)" /></th>
+          <th>Remetente</th>
+          <th>Conta</th>
+          <th>E-mails</th>
+          <th>Metodo</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody id="results-body"></tbody>
+    </table>
+    <div class="empty" id="empty-state">
+      Conecte uma conta e clique em <b>Escanear caixa de entrada</b> para listar as newsletters.
+    </div>
+  </div>
+
+  <div class="actionbar hidden" id="actionbar">
+    <span id="selected-count">0 selecionados</span>
+    <button class="btn-primary" id="unsub-btn" onclick="runUnsubscribe()">Descadastrar selecionados</button>
+  </div>
+
+  <p class="note">
+    "Sucesso" e baseado só na resposta do link/e-mail de descadastramento — não existe forma de
+    confirmar de forma definitiva que o remetente parou de enviar. Itens marcados como
+    <b>"clique manual"</b> carregaram a página normalmente, mas ela provavelmente exige clicar num
+    botão de confirmação que uma requisição automática não aciona — use o link "abrir ↗" ao lado do
+    status pra resolver na hora. Passe o mouse sobre qualquer status pra ver o motivo exato.
+  </p>
+
+</div>
+
+<script>
+const API = "";
+let newsletters = [];
+let selected = new Set();
+
+async function api(path, opts) {
+  const res = await fetch(API + path, Object.assign({headers:{"Content-Type":"application/json"}}, opts || {}));
+  if (!res.ok) {
+    const t = await res.text();
+    throw new Error(t || res.statusText);
+  }
+  return res.json();
+}
+
+// ---------- conexao de conta (um provedor por vez) ----------
+const PROVIDER_LABELS = {icloud:"Apple/iCloud", gmail:"Gmail", outlook:"Outlook"};
+const PROVIDER_HINTS = {
+  icloud: "IMAP com senha de app: appleid.apple.com → Seguranca → Senhas de app.",
+  gmail:  "IMAP com senha de app: myaccount.google.com → Seguranca → Senhas de app (exige verificacao em 2 etapas ativa).",
+  outlook:"Login via Microsoft (OAuth, IMAP/SMTP) — sem precisar cadastrar nada no Azure.",
+};
+
+function currentProvider() {
+  return document.getElementById("provider-select").value;
+}
+
+function onProviderChange() {
+  const prov = currentProvider();
+  document.getElementById("provider-hint").textContent = PROVIDER_HINTS[prov] || "";
+  document.getElementById("connect-msg").innerHTML = "";
+  const isOutlook = prov === "outlook";
+  document.getElementById("basic-form").classList.toggle("hidden", isOutlook);
+  document.getElementById("outlook-form").classList.toggle("hidden", !isOutlook);
+}
+
+function showConnected(label) {
+  document.getElementById("connect-form").classList.add("hidden");
+  document.getElementById("connected").classList.remove("hidden");
+  document.getElementById("connected-label").textContent = label;
+  document.getElementById("acct-dot").classList.add("on");
+}
+
+function showDisconnected() {
+  document.getElementById("connected").classList.add("hidden");
+  document.getElementById("connect-form").classList.remove("hidden");
+  document.getElementById("acct-dot").classList.remove("on");
+  document.getElementById("connect-msg").innerHTML = "";
+}
+
+async function connectBasic() {
+  const provider = currentProvider();
+  const email = document.getElementById("basic-email").value.trim();
+  const pass = document.getElementById("basic-pass").value.trim();
+  const msg = document.getElementById("connect-msg");
+  msg.innerHTML = "";
+  if (!email || !pass) { msg.innerHTML = '<p class="err">Preencha e-mail e senha de app.</p>'; return; }
+  try {
+    const res = await api("/api/connect", {method:"POST", body: JSON.stringify({provider, email, app_password: pass})});
+    showConnected(`${PROVIDER_LABELS[provider]} · ${res.email}`);
+  } catch (e) {
+    msg.innerHTML = `<p class="err">${e.message}</p>`;
+  }
+}
+
+async function startOutlook() {
+  const msg = document.getElementById("connect-msg");
+  msg.innerHTML = "";
+  try {
+    const info = await api("/api/outlook/device-start", {method:"POST"});
+    const box = document.getElementById("outlook-device");
+    box.classList.remove("hidden");
+    document.getElementById("outlook-verif-link").href = info.verification_uri;
+    document.getElementById("outlook-verif-link").textContent = info.verification_uri;
+    document.getElementById("outlook-code").textContent = info.user_code;
+    pollOutlook();
+  } catch (e) {
+    msg.innerHTML = `<p class="err">${e.message}</p>`;
+  }
+}
+
+async function pollOutlook() {
+  const s = await api("/api/outlook/device-status");
+  if (s.status === "success") {
+    showConnected(`Outlook${s.email ? " · " + s.email : ""}`);
+    return;
+  }
+  if (s.status === "error") {
+    document.getElementById("connect-msg").innerHTML = `<p class="err">${s.error}</p>`;
+    return;
+  }
+  setTimeout(pollOutlook, 2500);
+}
+
+async function disconnectAccount() {
+  await api("/api/disconnect", {method:"POST"});
+  document.getElementById("outlook-device").classList.add("hidden");
+  showDisconnected();
+}
+
+// ---------- scan ----------
+async function runScan() {
+  const btn = document.getElementById("scan-btn");
+  const meta = document.getElementById("scan-meta");
+  btn.disabled = true;
+  btn.textContent = "Escaneando...";
+  meta.textContent = "";
+  try {
+    const data = await api("/api/scan", {method:"POST", body: JSON.stringify({limit_per_account: 500})});
+    newsletters = data.newsletters;
+    selected = new Set();
+    let metaText = `${data.total_scanned} e-mails lidos`;
+    if (data.skipped_unsubbed > 0) metaText += ` · ${data.skipped_unsubbed} já descadastrado${data.skipped_unsubbed > 1 ? "s" : ""} ignorado${data.skipped_unsubbed > 1 ? "s" : ""}`;
+    meta.textContent = metaText;
+    render();
+  } catch (e) {
+    meta.innerHTML = `<span class="err">${e.message}</span>`;
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Escanear caixa de entrada";
+  }
+}
+
+function render() {
+  const body = document.getElementById("results-body");
+  const empty = document.getElementById("empty-state");
+  document.getElementById("tally-n").textContent = newsletters.length;
+
+  if (!newsletters.length) {
+    body.innerHTML = "";
+    empty.classList.remove("hidden");
+    document.getElementById("actionbar").classList.add("hidden");
+    return;
+  }
+  empty.classList.add("hidden");
+
+  body.innerHTML = newsletters.map(n => {
+    const method = n.one_click ? "one-click" : (n.http ? "link" : (n.mailto ? "e-mail" : "—"));
+    return `
+      <tr>
+        <td><input type="checkbox" data-key="${n.key}" ${selected.has(n.key) ? "checked" : ""} onchange="toggleOne('${n.key}', this.checked)"></td>
+        <td>
+          <div class="sender">
+            <span class="name">${escapeHtml(n.sender_name)}</span>
+            <span class="addr">${escapeHtml(n.sender_email)}</span>
+          </div>
+        </td>
+        <td><span class="pill">${n.provider}</span></td>
+        <td class="count">${n.count}</td>
+        <td class="method">${method}</td>
+        <td>
+          <span class="stamp ${n.status}" title="${escapeHtml(n.detail || '')}">${statusLabel(n.status)}</span>
+          ${(n.status === "needs_manual" || n.status === "failed") ? manualLink(n) : ""}
+        </td>
+      </tr>`;
+  }).join("");
+
+  updateActionbar();
+}
+
+function manualLink(n) {
+  if (n.http) return `<a class="manual-link" href="${escapeHtml(n.http)}" target="_blank" rel="noopener noreferrer">abrir ↗</a>`;
+  if (n.mailto) return `<a class="manual-link" href="${escapeHtml(n.mailto)}">enviar e-mail ↗</a>`;
+  return "";
+}
+
+function statusLabel(s) {
+  return {pending:"pendente", working:"enviando...", success:"sucesso", needs_manual:"clique manual", failed:"falhou"}[s] || s;
+}
+
+function toggleOne(key, checked) {
+  if (checked) selected.add(key); else selected.delete(key);
+  updateActionbar();
+}
+
+function toggleAll(cb) {
+  selected = new Set(cb.checked ? newsletters.map(n => n.key) : []);
+  render();
+}
+
+function updateActionbar() {
+  const bar = document.getElementById("actionbar");
+  if (selected.size === 0) { bar.classList.add("hidden"); return; }
+  bar.classList.remove("hidden");
+  document.getElementById("selected-count").textContent = `${selected.size} selecionado${selected.size > 1 ? "s" : ""}`;
+}
+
+async function runUnsubscribe() {
+  const btn = document.getElementById("unsub-btn");
+  btn.disabled = true;
+  btn.textContent = "Descadastrando...";
+
+  const keys = Array.from(selected);
+  keys.forEach(k => { const n = newsletters.find(x => x.key === k); if (n) n.status = "working"; });
+  render();
+
+  try {
+    const data = await api("/api/unsubscribe", {method:"POST", body: JSON.stringify({keys})});
+    data.results.forEach(r => {
+      const n = newsletters.find(x => x.key === r.key);
+      if (n) { n.status = r.status; n.detail = r.detail; }
+    });
+  } catch (e) {
+    keys.forEach(k => { const n = newsletters.find(x => x.key === k); if (n) n.status = "failed"; });
+  } finally {
+    selected = new Set();
+    render();
+    btn.disabled = false;
+    btn.textContent = "Descadastrar selecionados";
+  }
+}
+
+function escapeHtml(s) {
+  return (s || "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+// estado inicial da conta (ex: apos reload — a sessao vive no processo do uvicorn)
+(async function init() {
+  onProviderChange();
+  try {
+    const acc = await api("/api/account");
+    if (acc.provider) {
+      const label = `${PROVIDER_LABELS[acc.provider] || acc.provider}${acc.email ? " · " + acc.email : ""}`;
+      showConnected(label);
+    }
+  } catch (e) { /* backend ainda subindo */ }
+})();
+</script>
+</body>
+</html>

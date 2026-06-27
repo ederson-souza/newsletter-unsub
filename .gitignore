@@ -2,5 +2,6 @@
 venv/
 __pycache__/
 *.png
-*.Zone.Identifier
+*Zone.Identifier
+*.log
 unsubscribed.json
