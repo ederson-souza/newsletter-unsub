@@ -84,12 +84,16 @@ Pra não te obrigar a cadastrar um app no Azure (e cair em armadilhas como
 o erro `AADSTS5000225` — "tenant blocked due to inactivity", comum em
 diretórios Azure criados há tempos e nunca usados, que a Microsoft passou
 a bloquear/excluir automaticamente após ~200 dias sem atividade), a
-ferramenta usa um **client ID público e multi-tenant do "Outlook
-Desktop"** — o mesmo identificador que projetos open source conhecidos
-(davmail, mutt_oauth2.py) usam há anos para esse exato propósito. É só um
-identificador público do app; o login, a senha e o consentimento
-continuam 100% seus, na tela oficial da Microsoft — nada passa por
-terceiros.
+ferramenta usa um **client ID público e multi-tenant do Thunderbird** — o
+mesmo identificador que clientes de e-mail open source (Thunderbird,
+mutt_oauth2.py) usam há anos para esse propósito. É só um identificador
+público do app; o login, a senha e o consentimento continuam 100% seus, na
+tela oficial da Microsoft — nada passa por terceiros.
+
+> Por que Thunderbird e não o do "Microsoft Office"? O client ID do Office
+> **recusa contas pessoais** (Outlook.com/Hotmail) no fluxo de device code,
+> com o erro "use sua conta corporativa ou de estudante". O do Thunderbird é
+> registrado justamente para contas pessoais de e-mail via IMAP/SMTP.
 
 Na interface, clique em **"Entrar com a Microsoft"**. Vai aparecer um
 código e um link (microsoft.com/devicelogin) — abra o link, digite o
@@ -113,7 +117,37 @@ sozinha. **Nada de Azure** — esse é o caminho padrão.
 
 ---
 
-## 5. Limitações conhecidas
+## 5. Usar (escanear e descadastrar)
+
+Depois de conectar uma conta:
+
+1. Clique em **"Escanear caixa de entrada"**. A ferramenta lê os cabeçalhos
+   das mensagens mais recentes (sem marcar nada como lido) e lista os
+   remetentes que têm método de descadastro, **agrupados por remetente** e
+   ordenados por quantidade de e-mails.
+2. Cada linha mostra o remetente, quantos e-mails ele te mandou, o **método**
+   detectado (`one-click`, `link` ou `e-mail`) e o status.
+3. Marque as caixas dos que quer remover (ou o checkbox do cabeçalho pra
+   selecionar todos) e clique em **"Descadastrar selecionados"**.
+4. O status de cada um vira:
+   - **sucesso** — a solicitação foi aceita (POST one-click 200/202, ou a
+     página confirmou textualmente, ou o e-mail de unsubscribe foi enviado);
+   - **clique manual** — a página carregou mas provavelmente exige clicar num
+     botão de confirmação que a requisição automática não aciona; use o link
+     **"abrir ↗"** ao lado pra resolver na hora;
+   - **falhou** — erro técnico de verdade. Passe o mouse no status pra ver o
+     motivo exato.
+
+Os e-mails descadastrados com sucesso ficam salvos em `unsubscribed.json` e são
+**ignorados nas próximas varreduras** (pra não repetir trabalho). Esse arquivo
+fica só na sua máquina e está no `.gitignore`.
+
+Para trocar de conta, clique em **Desconectar** e conecte outro provedor (uma
+conta ativa por vez).
+
+---
+
+## 6. Limitações conhecidas
 
 - Só detecta remetentes que enviam o cabeçalho `List-Unsubscribe`. A
   grande maioria das newsletters legítimas envia; e-mails de spam puro ou

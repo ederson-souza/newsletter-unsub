@@ -35,13 +35,19 @@ IMAP_PORT = 993
 SMTP_HOST = "smtp.office365.com"
 SMTP_PORT = 587
 
-# Client ID publico do "Outlook Desktop" (multi-tenant). Ver docstring acima.
-CLIENT_ID = "d3590ed6-52b3-4102-aeff-aad2292ab01c"
+# Client ID publico do Thunderbird (multi-tenant). Usamos o do Thunderbird em
+# vez do "Microsoft Office" (d3590ed6-...) porque o do Office REJEITA contas
+# PESSOAIS (Outlook.com/Hotmail) no device flow com o erro "use sua conta
+# corporativa/de estudante". O do Thunderbird e registrado para contas pessoais
+# de e-mail via IMAP/SMTP — e o que mutt_oauth2.py e afins recomendam.
+CLIENT_ID = "9e5f94bc-e8a4-4e73-b8be-63364c29d753"
 AUTHORITY = "https://login.microsoftonline.com/common"
+# Nao incluir "offline_access"/"openid"/"profile" aqui: o MSAL os reserva e
+# adiciona sozinho (passa-los explicitamente gera erro "reserved scope"). O
+# refresh token continua vindo normalmente.
 SCOPES = [
     "https://outlook.office.com/IMAP.AccessAsUser.All",
     "https://outlook.office.com/SMTP.Send",
-    "offline_access",
 ]
 
 
